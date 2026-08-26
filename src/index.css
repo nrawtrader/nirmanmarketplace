@@ -139,6 +139,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The home page drives smooth scrolling in JS (useSmoothScroll); disable native
+   CSS smoothing while it is active so each programmatic scroll isn't animated twice. */
+html.smooth-scroll-active {
+  scroll-behavior: auto;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

@@ -6,8 +6,11 @@ import FeaturedProducts from "@/components/FeaturedProducts";
 import KnowledgeSection from "@/components/KnowledgeSection";
 import TrustSection from "@/components/TrustSection";
 import Footer from "@/components/Footer";
+import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 
 const Index = () => {
+  useSmoothScroll();
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
