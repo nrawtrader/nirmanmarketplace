@@ -27,13 +27,13 @@ const BAR_WEIGHT_KG: Record<string, number> = {
 // This is the exact amount the customer will be charged per bar
 // ─────────────────────────────────────────────────────────────────
 const RHL_PRICE_PER_BAR: Record<string, number> = {
-  "8mm":  306,    // ₹ per 12m bar
-  "10mm": 460,
-  "12mm": 665,
-  "16mm": 1182,
-  "20mm": 11874,
-  "25mm": 2919,
-  "32mm": 4918,
+  "8mm":  311,    // ₹ per 12m bar
+  "10mm": 468,
+  "12mm": 676,
+  "16mm": 1203,
+  "20mm": 1905,
+  "25mm": 2969,
+  "32mm": 4998,
 };
 
 // ─────────────────────────────────────────────────────────────────
