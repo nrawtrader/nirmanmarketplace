@@ -13,8 +13,10 @@ const HeroSection = () => {
     offset: ["start start", "end start"],
   });
 
-  const truckX = useTransform(scrollYProgress, [0, 0.25], ["120%", "0%"]);
-  const truckOpacity = useTransform(scrollYProgress, [0, 0.15], [0, 1]);
+  // Front-loaded so the truck slides + fades in within the first scroll notch
+  // (the hero is 280vh tall, so progress advances only ~0.07 per wheel notch).
+  const truckX = useTransform(scrollYProgress, [0, 0.06], ["120%", "0%"]);
+  const truckOpacity = useTransform(scrollYProgress, [0, 0.04], [0, 1]);
   const drumRotate = useTransform(scrollYProgress, [0, 1], [0, 360]);
   const textY = useTransform(scrollYProgress, [0.3, 0.6], [0, -120]);
   const textOpacity = useTransform(scrollYProgress, [0.4, 0.6], [1, 0]);
