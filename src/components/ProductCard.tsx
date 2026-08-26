@@ -1,32 +1,24 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Package, Plus, Minus, ShoppingCart, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/data/products";
 import { useCart } from "@/contexts/CartContext";
-import { useToast } from "@/hooks/use-toast";
 
 interface ProductCardProps {
   product: Product;
 }
 
 const ProductCard = ({ product }: ProductCardProps) => {
-  const [quantity, setQuantity] = useState(0);
-  const { addToCart } = useCart();
-  const { toast } = useToast();
+  const { items, setItemQuantity, setIsCartOpen } = useCart();
   const navigate = useNavigate();
   const hasRealImage = product.image && product.image !== "/placeholder.svg";
   const isSteel = product.category === "steel";
 
-  const handleAddToCart = () => {
-    if (quantity < 1) {
-      toast({ title: "Select quantity", description: "Please increase quantity before adding to cart." });
-      return;
-    }
-    addToCart(product, quantity);
-    toast({ title: "Added to cart!", description: `${quantity}× ${product.name}` });
-    setQuantity(0);
-  };
+  // Quantity is driven straight from the cart, so the card always reflects what's
+  // in the cart and every step writes through instantly — no separate "add" click,
+  // and edits made in the cart drawer show up here too.
+  const quantity = items.find((i) => i.product.id === product.id)?.quantity ?? 0;
+  const setQty = (value: number) => setItemQuantity(product, Math.max(0, isNaN(value) ? 0 : value));
 
   return (
     <div className="group rounded-2xl glass-panel overflow-hidden hover:shadow-xl hover:shadow-accent/5 hover:border-accent/30 transition-all duration-500 hover:-translate-y-1">
@@ -50,7 +42,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           <div className="flex items-center gap-3 mb-4">
             <span className="text-sm font-medium text-foreground">Qty:</span>
             <div className="flex items-center border border-border rounded-lg overflow-hidden">
-              <button onClick={() => setQuantity((q) => Math.max(0, q - 1))} className="px-2.5 py-1.5 hover:bg-secondary transition-colors text-foreground" aria-label="Decrease quantity">
+              <button onClick={() => setQty(quantity - 1)} className="px-2.5 py-1.5 hover:bg-secondary transition-colors text-foreground" aria-label="Decrease quantity">
                 <Minus className="w-3.5 h-3.5" />
               </button>
               <input
@@ -58,10 +50,10 @@ const ProductCard = ({ product }: ProductCardProps) => {
                 min={0}
                 value={quantity === 0 ? "" : quantity}
                 placeholder="0"
-                onChange={(e) => setQuantity(Math.max(0, parseInt(e.target.value || "0", 10)))}
+                onChange={(e) => setQty(parseInt(e.target.value || "0", 10))}
                 className="w-14 text-center text-sm font-semibold text-foreground bg-secondary/40 py-1.5 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
-              <button onClick={() => setQuantity((q) => q + 1)} className="px-2.5 py-1.5 hover:bg-secondary transition-colors text-foreground" aria-label="Increase quantity">
+              <button onClick={() => setQty(quantity + 1)} className="px-2.5 py-1.5 hover:bg-secondary transition-colors text-foreground" aria-label="Increase quantity">
                 <Plus className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -84,9 +76,9 @@ const ProductCard = ({ product }: ProductCardProps) => {
               <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           ) : (
-            <Button size="sm" onClick={handleAddToCart} className="bg-accent text-accent-foreground hover:bg-accent/90 hover:scale-105 transition-all gap-1.5">
+            <Button size="sm" onClick={() => setIsCartOpen(true)} className="bg-accent text-accent-foreground hover:bg-accent/90 hover:scale-105 transition-all gap-1.5">
               <ShoppingCart className="w-3.5 h-3.5" />
-              Add to Cart
+              View Cart
             </Button>
           )}
         </div>
