@@ -15,6 +15,15 @@ import {
   Character,
   Shape,
 } from "@/data/houseDesigns";
+import ConceptPreview from "@/components/ConceptPreview";
+import {
+  scoreDesign,
+  sizeGapOf,
+  deriveArchSpecs,
+  estimateMaterials,
+  roomProgram,
+  type DesignPrefs,
+} from "@/lib/archSpecs";
 import {
   Home,
   Bed,
@@ -29,11 +38,56 @@ import {
   Square,
   Ruler,
   Eye,
+  Package,
 } from "lucide-react";
 
 const CHARACTERS: Character[] = ["Natural", "Rustic", "Industrial", "Classic", "Earthy", "Bright", "Bold"];
 const SHAPES: Shape[] = ["Rectangle", "L-Shape", "Square", "Custom"];
 const FEATURES = ["Pool", "Garden", "Pooja Room", "Courtyard", "Garage", "Balcony", "Modular Kitchen", "Family Lounge"];
+
+// A single drawing "sheet" frame reused by the three plan tabs — blueprint grid
+// backdrop, title-block header/footer and an optional north arrow, so each image
+// reads as a real architectural deliverable. The image itself sits on white for
+// legibility in both light and dark mode.
+const DrawingSheet = ({
+  src,
+  alt,
+  sheetTitle,
+  sheetNo,
+  title,
+  dimensions,
+  showNorth = false,
+}: {
+  src: string;
+  alt: string;
+  sheetTitle: string;
+  sheetNo: string;
+  title: string;
+  dimensions: string;
+  showNorth?: boolean;
+}) => (
+  <div className="rounded-xl border border-border overflow-hidden bg-grid-pattern">
+    <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-background/70 backdrop-blur">
+      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{sheetTitle}</span>
+      <span className="text-[10px] font-semibold text-muted-foreground">Sheet {sheetNo}</span>
+    </div>
+    <div className="relative bg-white p-3">
+      <img src={src} alt={alt} className="w-full rounded-md object-contain" loading="lazy" />
+      {showNorth && (
+        <div className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/90 border border-neutral-300 flex flex-col items-center justify-center shadow-sm">
+          <svg viewBox="0 0 20 20" className="w-4 h-4">
+            <polygon points="10,2 14,16 10,12 6,16" className="fill-neutral-900" />
+          </svg>
+          <span className="text-[7px] font-bold text-neutral-600 -mt-1">N</span>
+        </div>
+      )}
+    </div>
+    <div className="flex items-center justify-between px-3 py-2 border-t border-border bg-background/70 backdrop-blur gap-2">
+      <span className="text-[10px] font-bold text-foreground truncate">{title}</span>
+      <span className="text-[10px] text-muted-foreground whitespace-nowrap">Scale 1:100 approx · {dimensions}</span>
+    </div>
+  </div>
+);
 
 const HouseDesigns = () => {
   // Builder state
@@ -51,24 +105,22 @@ const HouseDesigns = () => {
     setFeatures((prev) => (prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]));
 
   const scoredMatches = useMemo(() => {
-    const scored = HOUSE_DESIGNS.map((d) => {
-      let score = 0;
-      score -= Math.abs(d.bedrooms - bedrooms) * 4;
-      score -= Math.abs(d.bathrooms - bathrooms) * 2;
-      score -= Math.abs(d.stories - stories) * 5;
-      score -= Math.abs(d.sqft - sqft[0]) / 200;
-      if (character && d.character === character) score += 6;
-      if (shape && d.shape === shape) score += 5;
-      const matched = features.filter((f) => d.features.some((df) => df.toLowerCase().includes(f.toLowerCase())));
-      score += matched.length * 3;
-      return { d, score };
-    });
-    scored.sort((a, b) => b.score - a.score);
-    return scored;
+    const prefs: DesignPrefs = { bedrooms, bathrooms, stories, sqft: sqft[0], character, shape, features };
+    return HOUSE_DESIGNS
+      .map((d) => ({ d, pct: scoreDesign(d, prefs), gap: sizeGapOf(d, prefs) }))
+      .sort((a, b) => b.pct - a.pct || a.gap - b.gap);
   }, [bedrooms, bathrooms, stories, sqft, character, shape, features]);
 
   const matches = scoredMatches.map((s) => s.d);
-  const topScore = scoredMatches[0]?.score ?? 0;
+  const topPct = scoredMatches[0]?.pct ?? 0;
+  const nearest = scoredMatches[0]
+    ? { title: scoredMatches[0].d.title, pct: scoredMatches[0].pct }
+    : null;
+
+  // Derived professional specs for the currently opened plan.
+  const selectedSpecs = selected ? deriveArchSpecs(selected) : null;
+  const selectedMats = selected ? estimateMaterials(selected.sqft) : null;
+  const selectedProgram = selected ? roomProgram(selected) : [];
 
   const handleRequestCustom = () => {
     galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -143,7 +195,7 @@ const HouseDesigns = () => {
             transition={{ delay: 0.2 }}
             className="text-muted-foreground max-w-2xl mx-auto text-lg"
           >
-            Pick your room list, area and style — we'll match the right floor plan from our curated library.
+            Set your rooms, area and style — watch a live architect's concept take shape, then compare it against ready floor plans, each scored to your brief.
           </motion.p>
         </section>
 
@@ -247,13 +299,24 @@ const HouseDesigns = () => {
             </Card>
           </aside>
 
-          {/* RIGHT: Gallery */}
+          {/* RIGHT: Live concept + Gallery */}
           <section ref={galleryRef}>
-            <div className="flex items-end justify-between mb-5">
+            <ConceptPreview
+              bedrooms={bedrooms}
+              bathrooms={bathrooms}
+              stories={stories}
+              sqft={sqft[0]}
+              character={character}
+              shape={shape}
+              features={features}
+              nearest={nearest}
+            />
+
+            <div className="flex items-end justify-between mb-5 mt-8">
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-foreground">Matching Floor Plans</h2>
                 <p className="text-sm text-muted-foreground">
-                  Best matches for your requirements, ranked by relevance.
+                  Ranked against your brief — closest ready plan is a {topPct}% match.
                 </p>
               </div>
               <span className="text-xs text-muted-foreground hidden sm:block">
@@ -262,8 +325,8 @@ const HouseDesigns = () => {
             </div>
 
             <div className="grid sm:grid-cols-2 gap-5">
-              {scoredMatches.map(({ d, score }, i) => {
-                const isTop = score === topScore && i < 2;
+              {scoredMatches.map(({ d, pct }, i) => {
+                const isTop = i === 0;
                 return (
                   <motion.div
                     key={d.id}
@@ -289,11 +352,16 @@ const HouseDesigns = () => {
                         <span className="absolute top-3 left-3 bg-background/90 backdrop-blur px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide">
                           {d.character}
                         </span>
-                        {isTop && (
-                          <span className="absolute top-3 right-3 bg-accent text-accent-foreground px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide flex items-center gap-1">
-                            <Sparkles className="w-3 h-3" /> Best Match
+                        <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
+                          {isTop && (
+                            <span className="bg-accent text-accent-foreground px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide flex items-center gap-1">
+                              <Sparkles className="w-3 h-3" /> Best Match
+                            </span>
+                          )}
+                          <span className="bg-background/90 backdrop-blur px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide text-foreground">
+                            {pct}% match
                           </span>
-                        )}
+                        </div>
                         <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
                           <span className="bg-background text-foreground px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5">
                             <Eye className="w-3.5 h-3.5" /> View Floor Plan
@@ -302,7 +370,16 @@ const HouseDesigns = () => {
                       </div>
                       <CardContent className="pt-4 flex flex-col flex-1">
                         <h3 className="font-bold text-foreground text-base leading-tight">{d.title}</h3>
-                        <p className="text-xs text-muted-foreground mb-3">{d.designer}</p>
+                        <p className="text-xs text-muted-foreground mb-2">{d.designer}</p>
+                        <div className="mb-3">
+                          <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground mb-1">
+                            <span>Match to your brief</span>
+                            <span className="text-foreground">{pct}%</span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+                            <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
                         <div className="flex flex-wrap gap-1.5 mb-3">
                           <span className="text-[11px] bg-secondary px-2 py-0.5 rounded-full font-semibold">
                             {d.bedrooms} bd
@@ -368,60 +445,141 @@ const HouseDesigns = () => {
                   <TabsTrigger value="elev">Elevations</TabsTrigger>
                 </TabsList>
                 <TabsContent value="render" className="mt-4">
-                  <div className="bg-secondary/30 rounded-xl p-3 border border-border">
-                    <img
-                      src={selected.image}
-                      alt={`${selected.title} rendering`}
-                      className="w-full rounded-lg object-cover"
-                      loading="lazy"
-                    />
-                  </div>
+                  <DrawingSheet
+                    src={selected.image}
+                    alt={`${selected.title} rendering`}
+                    sheetTitle="Architectural Rendering"
+                    sheetNo="A-01"
+                    title={selected.title}
+                    dimensions={selected.dimensions}
+                  />
                 </TabsContent>
                 <TabsContent value="floor" className="mt-4">
-                  <div className="bg-white rounded-xl p-3 border border-border">
-                    <div className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-2 pb-2 border-b">
-                      Floor Plan — {selected.title}
-                    </div>
-                    <img
-                      src={selected.floorPlan}
-                      alt={`${selected.title} floor plan`}
-                      className="w-full rounded-lg object-contain"
-                      loading="lazy"
-                    />
-                  </div>
+                  <DrawingSheet
+                    src={selected.floorPlan}
+                    alt={`${selected.title} floor plan`}
+                    sheetTitle="Floor Plan"
+                    sheetNo="A-02"
+                    title={selected.title}
+                    dimensions={selected.dimensions}
+                    showNorth
+                  />
                 </TabsContent>
                 <TabsContent value="elev" className="mt-4">
-                  <div className="bg-white rounded-xl p-3 border border-border">
-                    <div className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-2 pb-2 border-b">
-                      Elevations — Front · Back · Left · Right
-                    </div>
-                    <img
-                      src={selected.elevation}
-                      alt={`${selected.title} elevations`}
-                      className="w-full rounded-lg object-contain"
-                      loading="lazy"
-                    />
-                  </div>
+                  <DrawingSheet
+                    src={selected.elevation}
+                    alt={`${selected.title} elevations`}
+                    sheetTitle="Elevations — Front · Back · Left · Right"
+                    sheetNo="A-03"
+                    title={selected.title}
+                    dimensions={selected.dimensions}
+                  />
                 </TabsContent>
               </Tabs>
 
-              <div className="mt-4 space-y-3">
-                <p className="text-sm text-foreground/80 leading-relaxed">{selected.description}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {selected.features.map((f) => (
-                    <span key={f} className="text-[11px] bg-accent/10 text-accent px-2 py-0.5 rounded-full font-semibold border border-accent/20">
-                      {f}
-                    </span>
-                  ))}
+              <div className="mt-4 space-y-4">
+                <div>
+                  <p className="text-sm text-foreground/80 leading-relaxed">{selected.description}</p>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {selected.features.map((f) => (
+                      <span key={f} className="text-[11px] bg-accent/10 text-accent px-2 py-0.5 rounded-full font-semibold border border-accent/20">
+                        {f}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
-                <EstimateForm
-                  trigger={
-                    <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90 font-semibold h-11 mt-2">
-                      Get Material Quote for this Plan <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  }
-                />
+                {/* Architectural specifications */}
+                {selectedSpecs && (
+                  <div className="rounded-xl border border-border bg-secondary/20 p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Ruler className="w-4 h-4 text-accent" />
+                      <h4 className="text-sm font-bold text-foreground">Architectural Specifications</h4>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3">
+                      {[
+                        { k: "Built-up area", v: `${selectedSpecs.builtUp.toLocaleString("en-IN")} ft²` },
+                        { k: "Carpet area", v: `${selectedSpecs.carpet.toLocaleString("en-IN")} ft²` },
+                        { k: "Ground floor", v: `${selectedSpecs.footprint.toLocaleString("en-IN")} ft²` },
+                        { k: "Plot size", v: `${selectedSpecs.plotW} × ${selectedSpecs.plotH} ft` },
+                        { k: "Ground coverage", v: `${selectedSpecs.groundCoverPct}%` },
+                        { k: "FAR", v: selectedSpecs.far },
+                        { k: "Setbacks F/R/S", v: `${selectedSpecs.setbacks.front}/${selectedSpecs.setbacks.rear}/${selectedSpecs.setbacks.sides} ft` },
+                        { k: "Floor height", v: selectedSpecs.ceiling },
+                        { k: "Wall thickness", v: selectedSpecs.walls },
+                      ].map((s) => (
+                        <div key={s.k}>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{s.k}</p>
+                          <p className="text-sm font-semibold text-foreground">{s.v}</p>
+                        </div>
+                      ))}
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Facing</p>
+                        <p className="text-sm font-semibold text-foreground flex items-center gap-1">
+                          <Compass className="w-3.5 h-3.5 text-accent" /> {selectedSpecs.facing}
+                          {selectedSpecs.vaastuFriendly && (
+                            <span className="text-[9px] font-bold text-accent bg-accent/10 border border-accent/20 px-1.5 py-0.5 rounded-full">Vaastu ✓</span>
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Room program */}
+                {selectedProgram.length > 0 && (
+                  <div className="rounded-xl border border-border bg-secondary/20 p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Home className="w-4 h-4 text-accent" />
+                      <h4 className="text-sm font-bold text-foreground">Room Program</h4>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedProgram.map((r, i) => (
+                        <span key={`${r}-${i}`} className="text-[11px] bg-background border border-border px-2 py-0.5 rounded-full font-medium text-foreground">
+                          {r}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Indicative material take-off + quote CTA */}
+                {selectedMats && (
+                  <div className="rounded-xl border-2 border-accent/20 bg-accent/5 p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Package className="w-4 h-4 text-accent" />
+                      <h4 className="text-sm font-bold text-foreground">
+                        Estimated Materials <span className="text-muted-foreground font-normal">· indicative</span>
+                      </h4>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 mb-3">
+                      {[
+                        { k: "Cement", v: selectedMats.cementBags.toLocaleString("en-IN"), u: "bags" },
+                        { k: "Steel (TMT)", v: selectedMats.steelTons, u: "tons" },
+                        { k: "Bricks", v: selectedMats.bricks.toLocaleString("en-IN"), u: "nos" },
+                      ].map((m) => (
+                        <div key={m.k} className="rounded-lg bg-background border border-border p-2 text-center">
+                          <p className="text-lg font-bold text-foreground leading-none">{m.v}</p>
+                          <p className="text-[10px] text-muted-foreground mt-1">{m.u}</p>
+                          <p className="text-[10px] font-semibold text-foreground mt-0.5">{m.k}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <EstimateForm
+                      trigger={
+                        <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90 font-semibold h-11">
+                          Get Exact Material Quote for this Plan <ArrowRight className="w-4 h-4 ml-2" />
+                        </Button>
+                      }
+                    />
+                  </div>
+                )}
+
+                <p className="text-[10px] leading-relaxed text-muted-foreground">
+                  Specifications and quantities are indicative, derived from the stated built-up area and typical
+                  Indian residential norms. Final drawings, structural design and exact material take-off are
+                  prepared by a licensed architect / engineer.
+                </p>
               </div>
             </>
           )}
