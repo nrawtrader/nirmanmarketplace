@@ -20,6 +20,9 @@ export interface Product {
   description: string;
   specs: Record<string, string>;
   tip?: string;
+  /** Sold by weight (e.g. TMT bars priced per kg). Such lines count as ONE cart
+   *  item regardless of the kg quantity, and show their unit next to the amount. */
+  soldByWeight?: boolean;
 }
 
 export const products: Product[] = [

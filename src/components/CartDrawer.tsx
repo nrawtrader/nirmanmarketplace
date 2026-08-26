@@ -48,7 +48,7 @@ const CartDrawer = () => {
                         <button onClick={() => updateQuantity(item.product.id, item.quantity - 1)} className="px-2 py-1 hover:bg-secondary transition-colors">
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span className="px-3 py-1 text-xs font-semibold bg-secondary/40">{item.quantity}</span>
+                        <span className="px-3 py-1 text-xs font-semibold bg-secondary/40">{item.quantity}{item.product.soldByWeight ? " kg" : ""}</span>
                         <button onClick={() => updateQuantity(item.product.id, item.quantity + 1)} className="px-2 py-1 hover:bg-secondary transition-colors">
                           <Plus className="w-3 h-3" />
                         </button>
