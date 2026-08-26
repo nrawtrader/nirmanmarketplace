@@ -11,6 +11,7 @@ interface CartContextType {
   addToCart: (product: Product, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
+  setItemQuantity: (product: Product, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
@@ -69,6 +70,23 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
+  // Set an exact quantity for a product line — creating it when missing and
+  // removing it at zero — WITHOUT opening the drawer. Used for live inline
+  // editing (e.g. the steel size grid) so the page and cart stay in sync on
+  // every step/keystroke instead of only on an explicit "Add to Cart" click.
+  const setItemQuantity = (product: Product, quantity: number) => {
+    setItems((prev) => {
+      if (quantity < 1) return prev.filter((i) => i.product.id !== product.id);
+      const existing = prev.find((i) => i.product.id === product.id);
+      if (existing) {
+        return prev.map((i) =>
+          i.product.id === product.id ? { ...i, quantity } : i
+        );
+      }
+      return [...prev, { product, quantity }];
+    });
+  };
+
   const clearCart = () => setItems([]);
 
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
@@ -76,7 +94,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <CartContext.Provider
-      value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice, isCartOpen, setIsCartOpen }}
+      value={{ items, addToCart, removeFromCart, updateQuantity, setItemQuantity, clearCart, totalItems, totalPrice, isCartOpen, setIsCartOpen }}
     >
       {children}
     </CartContext.Provider>
