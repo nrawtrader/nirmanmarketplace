@@ -99,6 +99,7 @@ const SteelDetail = () => {
     name: `${product.name} — ${size}`,
     price: pricePerKg(size), // price per kg, size-specific
     unit: "kg",
+    soldByWeight: true, // counts as one cart item; quantity below is kg
     specs: { ...product.specs, Diameter: size, "Sold By": "Weight (quintals)" },
   });
 

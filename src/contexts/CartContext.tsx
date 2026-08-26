@@ -89,7 +89,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const clearCart = () => setItems([]);
 
-  const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
+  // Weight-sold lines (e.g. TMT bars priced per kg) count as ONE item each, no
+  // matter how many kg; only piece-based products add up by their quantity.
+  const totalItems = items.reduce((sum, i) => sum + (i.product.soldByWeight ? 1 : i.quantity), 0);
   const totalPrice = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
 
   return (

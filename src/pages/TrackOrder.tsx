@@ -190,7 +190,7 @@ const TrackOrder = () => {
                         <div key={item.product.id} className="flex items-center justify-between text-sm">
                           <span className="text-foreground">{item.product.name}</span>
                           <span className="text-muted-foreground">
-                            {item.quantity} × ₹{item.product.price.toLocaleString("en-IN")}
+                            {item.quantity}{item.product.soldByWeight ? " kg" : ""} × ₹{item.product.price.toLocaleString("en-IN")}
                           </span>
                         </div>
                       ))}

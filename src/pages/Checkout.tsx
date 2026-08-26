@@ -420,7 +420,7 @@ const Checkout = () => {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-foreground leading-tight">{item.product.name}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {item.quantity} × ₹{item.product.price.toLocaleString("en-IN")}
+                          {item.quantity}{item.product.soldByWeight ? " kg" : ""} × ₹{item.product.price.toLocaleString("en-IN")}
                         </p>
                       </div>
                       <span className="text-sm font-semibold text-foreground whitespace-nowrap">
