@@ -423,6 +423,272 @@ export const blogs: Blog[] = [
       <p>For customers building in Lucknow right now, the two things that matter most are drainage and covered storage. Sort these out before the first rain — not after the first flooded pit — and build a 10–15% time buffer into your schedule so a few rainy days don't throw off the whole project.</p>
     `,
   },
+  {
+    id: "blog-8",
+    slug: "concrete-grades-explained-m15-m20-m25",
+    title: "Concrete Grades Explained: M15, M20, M25 & Where to Use Each",
+    excerpt: "M20, M25, 1:1.5:3 — what do these concrete grades actually mean, and which one should you use for your slab, columns, and foundation? Here's a simple breakdown for homebuilders.",
+    category: "guides",
+    readTime: 6,
+    publishedAt: "2026-08-24",
+    author: "Nirman Team",
+    tags: ["concrete", "grades", "M20", "M25", "mix ratio", "RCC"],
+    content: `
+      <h2>What Does the "M" and the Number Mean?</h2>
+      <p>In concrete grades like M20 or M25, the <strong>"M" stands for Mix</strong> and the number is the <strong>characteristic compressive strength in N/mm² (MPa) after 28 days</strong> of curing. So M20 concrete is designed to safely carry a load of 20 N/mm² once fully cured.</p>
+      <p>The higher the number, the stronger — and more cement-rich — the concrete.</p>
+
+      <h2>Nominal Mix vs Design Mix</h2>
+      <ul>
+        <li><strong>Nominal mix</strong> — fixed volume ratios (cement : sand : aggregate) used for small residential work up to M20. Simple, no lab testing needed.</li>
+        <li><strong>Design mix</strong> — proportions calculated by a structural engineer based on material testing. Mandatory for M25 and above, and for any large or multi-storey structure.</li>
+      </ul>
+
+      <h2>Common Concrete Grades & Their Uses</h2>
+      <table>
+        <thead><tr><th>Grade</th><th>Nominal Mix (C:S:A)</th><th>Where to Use</th></tr></thead>
+        <tbody>
+          <tr><td>M7.5</td><td>1:4:8</td><td>Levelling course, non-structural fill</td></tr>
+          <tr><td>M10</td><td>1:3:6</td><td>PCC bedding under footings and floors</td></tr>
+          <tr><td>M15</td><td>1:2:4</td><td>Flooring base, small pathways, light work</td></tr>
+          <tr><td>M20</td><td>1:1.5:3</td><td>Slabs, beams, columns of small homes (G+0/G+1)</td></tr>
+          <tr><td>M25</td><td>Design mix</td><td>RCC columns, beams, slabs of G+1 to G+3 homes</td></tr>
+          <tr><td>M30+</td><td>Design mix</td><td>High-rise, commercial, heavy structures</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Which Grade for a Typical House?</h2>
+      <ul>
+        <li><strong>PCC (below footings, floor base):</strong> M10</li>
+        <li><strong>Foundation footings, columns, beams, roof slab:</strong> M20 for a simple ground-floor home; M25 for G+1 and above</li>
+        <li><strong>Boundary walls, sit-outs, non-load-bearing work:</strong> M15</li>
+      </ul>
+      <p>In Lucknow's Seismic Zone III, most engineers now specify <strong>M25</strong> for the structural frame of any home above ground floor for the extra safety margin.</p>
+
+      <h2>Practical Tips</h2>
+      <ul>
+        <li>Never guess the mix on site — get a written mix specification from your engineer</li>
+        <li>Use OPC 53 grade cement for M20 and above structural work</li>
+        <li>Maintain the correct water-cement ratio (around 0.45–0.5) — extra water weakens concrete drastically</li>
+        <li>For M25 and above, ready-mix concrete (RMC) gives more consistent quality than hand-mixing</li>
+      </ul>
+      <p>Use our <a href="/calculator">Construction Cost Calculator</a> to estimate cement, sand, and aggregate for each grade.</p>
+    `,
+  },
+  {
+    id: "blog-9",
+    slug: "how-to-check-cement-quality-at-site",
+    title: "How to Check Cement Quality at the Construction Site",
+    excerpt: "You don't need a lab to spot bad cement. These 6 quick field tests — color, float, temperature, and more — help you reject damaged bags before they weaken your structure.",
+    category: "cement",
+    readTime: 5,
+    publishedAt: "2026-08-20",
+    author: "Nirman Team",
+    tags: ["cement", "quality check", "field test", "construction tips"],
+    content: `
+      <h2>Why On-Site Testing Matters</h2>
+      <p>Cement is the one material you can't afford to get wrong — a bad batch silently weakens every column and slab it goes into. Bags can be damaged by moisture, age, or poor storage long before they reach your site. These simple field tests take minutes and need no equipment.</p>
+
+      <h2>1. Check the Manufacturing Date</h2>
+      <p>Cement loses strength with age. Reject any bag older than <strong>2 months</strong> from the date of manufacture printed on it. Beyond 3 months, strength can drop 20–30%.</p>
+
+      <h2>2. Colour Test</h2>
+      <p>Good cement has a <strong>uniform greenish-grey colour</strong>. A patchy, brownish, or very light shade suggests adulteration or poor quality.</p>
+
+      <h2>3. Feel Test</h2>
+      <p>Rub a pinch of cement between your fingers. It should feel <strong>smooth and cool</strong>, not gritty or warm. A warm feeling means the cement has begun hydrating inside the bag.</p>
+
+      <h2>4. Lump Test</h2>
+      <p>Squeeze a handful. Good cement flows freely and forms no hard lumps. <strong>Hard lumps that don't crush easily</strong> mean the bag has absorbed moisture and should be rejected for structural work.</p>
+
+      <h2>5. Float Test</h2>
+      <p>Throw a small quantity of cement into a bucket of water. Good, fresh cement particles should <strong>float briefly before sinking</strong>. If it sinks immediately in a clumpy mass, it has already partially set.</p>
+
+      <h2>6. Setting Test (overnight)</h2>
+      <p>Make a stiff paste of cement and water, form it into a small cake on a glass plate, and place it in water. After 24 hours it should <strong>set hard without cracking or disintegrating</strong>.</p>
+
+      <h2>Quick Reference</h2>
+      <table>
+        <thead><tr><th>Test</th><th>Good Cement</th><th>Reject If</th></tr></thead>
+        <tbody>
+          <tr><td>Date</td><td>Under 2 months old</td><td>Older than 3 months</td></tr>
+          <tr><td>Colour</td><td>Uniform greenish-grey</td><td>Patchy or brownish</td></tr>
+          <tr><td>Feel</td><td>Smooth, cool</td><td>Gritty or warm</td></tr>
+          <tr><td>Lumps</td><td>None / crush easily</td><td>Hard lumps present</td></tr>
+          <tr><td>Float</td><td>Floats then sinks</td><td>Sinks instantly, clumps</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Our Recommendation</h2>
+      <p>Always buy branded cement (UltraTech, ACC, Bangur, MP Birla) from a trusted supplier with proper storage, and inspect every delivery on arrival. <a href="/products">Browse verified cement brands</a> delivered fresh across Lucknow.</p>
+    `,
+  },
+  {
+    id: "blog-10",
+    slug: "concrete-curing-why-7-days-isnt-enough",
+    title: "Concrete Curing: Why 7 Days Isn't Enough",
+    excerpt: "Skipping proper curing is the most common — and most expensive — mistake in home construction. Here's how long to cure, why it matters, and how to do it right in Lucknow's climate.",
+    category: "construction-tips",
+    readTime: 5,
+    publishedAt: "2026-08-16",
+    author: "Nirman Team",
+    tags: ["curing", "concrete", "RCC", "construction tips", "strength"],
+    content: `
+      <h2>What Is Curing?</h2>
+      <p>Curing means keeping fresh concrete <strong>moist and at the right temperature</strong> so the cement can fully hydrate and gain strength. Concrete doesn't "dry" to become strong — it chemically reacts with water. Take that water away too early and the reaction stops.</p>
+
+      <h2>Why 7 Days Isn't Enough</h2>
+      <p>Concrete reaches only about <strong>65–70% of its strength in the first 7 days</strong>. The remaining strength develops slowly over the next three weeks. Stopping curing at day 7 can permanently reduce final strength by 20–40% and cause surface cracks.</p>
+      <table>
+        <thead><tr><th>Curing Age</th><th>Approx. Strength Gained</th></tr></thead>
+        <tbody>
+          <tr><td>3 days</td><td>~40%</td></tr>
+          <tr><td>7 days</td><td>~65%</td></tr>
+          <tr><td>14 days</td><td>~90%</td></tr>
+          <tr><td>28 days</td><td>~99% (full design strength)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Minimum Curing Periods</h2>
+      <table>
+        <thead><tr><th>Element</th><th>Minimum Curing</th></tr></thead>
+        <tbody>
+          <tr><td>Slabs, beams, columns (RCC)</td><td>14 days (21 preferred)</td></tr>
+          <tr><td>Plastering</td><td>7–10 days</td></tr>
+          <tr><td>Brick masonry</td><td>7 days</td></tr>
+          <tr><td>PCC / flooring</td><td>7 days</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Curing Methods</h2>
+      <ul>
+        <li><strong>Ponding</strong> — build small earth bunds on slabs and keep them filled with water. Best for roof slabs.</li>
+        <li><strong>Wet covering</strong> — cover with wet gunny bags, hessian cloth, or straw and keep them damp.</li>
+        <li><strong>Sprinkling</strong> — spray water on vertical surfaces (columns, walls) several times a day.</li>
+        <li><strong>Curing compounds</strong> — spray-on membranes that seal moisture in when water is scarce.</li>
+      </ul>
+
+      <h2>Curing in Lucknow's Climate</h2>
+      <ul>
+        <li><strong>Summer (April–June):</strong> extreme heat evaporates water fast — cure more frequently, ideally covered, and avoid concreting in peak afternoon heat.</li>
+        <li><strong>Monsoon (July–Sept):</strong> humidity helps, but don't rely on rain alone — it's irregular. Protect fresh concrete from heavy downpour that can wash out the surface.</li>
+        <li><strong>Winter:</strong> hydration slows in cold weather, so extend curing by a few extra days.</li>
+      </ul>
+
+      <h2>Bottom Line</h2>
+      <p>Cure structural concrete for a <strong>minimum of 14 days</strong>, 21 if you can. It costs almost nothing but water and discipline — and it's the cheapest strength you'll ever buy.</p>
+    `,
+  },
+  {
+    id: "blog-11",
+    slug: "river-sand-vs-m-sand-which-is-better",
+    title: "River Sand vs M-Sand: Which Is Better for Your Home?",
+    excerpt: "River sand is getting scarce and expensive, and M-Sand is now everywhere. But is manufactured sand as good for your concrete and plaster? Here's an honest comparison.",
+    category: "construction-tips",
+    readTime: 6,
+    publishedAt: "2026-08-12",
+    author: "Nirman Team",
+    tags: ["sand", "M-Sand", "river sand", "concrete", "plastering"],
+    content: `
+      <h2>What Are They?</h2>
+      <ul>
+        <li><strong>River sand</strong> — naturally formed sand collected from riverbeds. Smooth, rounded grains.</li>
+        <li><strong>M-Sand (Manufactured Sand)</strong> — made by crushing hard granite rock into fine particles. Angular grains, produced in a factory.</li>
+      </ul>
+      <p>With river sand mining increasingly restricted (especially during monsoon), M-Sand has become the mainstream choice across Uttar Pradesh.</p>
+
+      <h2>Side-by-Side Comparison</h2>
+      <table>
+        <thead><tr><th>Property</th><th>River Sand</th><th>M-Sand</th></tr></thead>
+        <tbody>
+          <tr><td>Grain shape</td><td>Rounded, smooth</td><td>Angular, rough</td></tr>
+          <tr><td>Silt / clay content</td><td>Often high, needs washing</td><td>Very low, controlled</td></tr>
+          <tr><td>Consistency</td><td>Varies by source</td><td>Uniform, gradable</td></tr>
+          <tr><td>Concrete strength</td><td>Good</td><td>Equal or slightly higher</td></tr>
+          <tr><td>Water demand</td><td>Lower</td><td>Slightly higher</td></tr>
+          <tr><td>Availability</td><td>Restricted, seasonal</td><td>Year-round</td></tr>
+          <tr><td>Cost</td><td>Rising, variable</td><td>Stable, often cheaper</td></tr>
+          <tr><td>Eco impact</td><td>Damages riverbeds</td><td>More sustainable</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Where Each Works Best</h2>
+      <ul>
+        <li><strong>Concrete (RCC):</strong> M-Sand is excellent — its angular grains bond well with cement and give equal or better strength.</li>
+        <li><strong>Plastering:</strong> River sand gives a smoother finish, but well-graded plastering-grade M-Sand works fine with slightly more attention to the mix.</li>
+        <li><strong>Brick masonry:</strong> Either works; M-Sand is the more economical and available choice.</li>
+      </ul>
+
+      <h2>Watch Out For</h2>
+      <ul>
+        <li>Buy <strong>plastering-grade M-Sand</strong> (finer) for plaster and <strong>concrete-grade M-Sand</strong> (coarser) for RCC — they are not the same.</li>
+        <li>Always check river sand for silt — do a bottle test (settle sand in water; silt over 8% needs washing).</li>
+        <li>M-Sand needs a little more water and workability admixture in the mix.</li>
+      </ul>
+
+      <h2>Our Recommendation</h2>
+      <p>For most Lucknow homes today, <strong>M-Sand for concrete and a good plastering-grade M-Sand or washed river sand for finishing</strong> is the practical, cost-effective combination. It's more reliable in quality and far easier to source year-round.</p>
+    `,
+  },
+  {
+    id: "blog-12",
+    slug: "how-to-spot-fake-substandard-tmt-bars",
+    title: "How to Spot Fake or Substandard TMT Bars",
+    excerpt: "Counterfeit and under-weight steel is a real risk — and it goes straight into your columns. Learn the 6 checks that separate genuine TMT bars from dangerous fakes.",
+    category: "steel",
+    readTime: 6,
+    publishedAt: "2026-08-08",
+    author: "Nirman Team",
+    tags: ["steel", "TMT bars", "quality", "fake steel", "ISI"],
+    content: `
+      <h2>Why This Matters</h2>
+      <p>Steel is the backbone of your structure. Substandard or fake TMT bars — under-weight, wrongly graded, or re-rolled from scrap — can fail under load or during an earthquake, and the damage is invisible once concrete is poured. A few minutes of checking protects your entire building.</p>
+
+      <h2>1. Look for the ISI Mark & Grade</h2>
+      <p>Genuine bars carry the <strong>ISI mark (IS 1786)</strong>, the manufacturer's name, and the grade (Fe500, Fe550D) <strong>embossed at regular intervals on the bar itself</strong> — not just on a tag. No marking, or a smudged one, is a red flag.</p>
+
+      <h2>2. Verify the Rib Pattern</h2>
+      <p>Every brand has a <strong>consistent, uniform rib pattern</strong>. Ribs should be evenly spaced and sharply formed along the whole length. Irregular, worn, or inconsistent ribs suggest re-rolled or fake steel.</p>
+
+      <h2>3. Do the Weight-Per-Metre Check</h2>
+      <p>Under-weight bars are the most common scam. Weigh a known length and compare against the standard (Weight = D²/162 kg/m). A bar significantly lighter than standard has a smaller true diameter than claimed.</p>
+      <table>
+        <thead><tr><th>Diameter</th><th>Standard Weight (kg/m)</th></tr></thead>
+        <tbody>
+          <tr><td>8mm</td><td>0.395</td></tr>
+          <tr><td>10mm</td><td>0.617</td></tr>
+          <tr><td>12mm</td><td>0.888</td></tr>
+          <tr><td>16mm</td><td>1.580</td></tr>
+          <tr><td>20mm</td><td>2.470</td></tr>
+        </tbody>
+      </table>
+      <p>A tolerance of about ±3% is normal; anything beyond that is suspect.</p>
+
+      <h2>4. Bend & Re-Bend Test</h2>
+      <p>Genuine TMT bars are ductile — they should <strong>bend to 180° and re-bend without cracking</strong> at the bend. If the bar cracks, snaps, or shows surface flaking, its quality is poor.</p>
+
+      <h2>5. Check the Surface</h2>
+      <p>A light, even film of rust is normal and actually improves bonding. But <strong>heavy, flaky rust or deep pitting</strong> weakens the bar and points to old or poorly stored stock. The steel underneath should be sound, not scaly.</p>
+
+      <h2>6. Buy from Authorized Dealers</h2>
+      <p>The single best protection is your source. Buy branded bars (RHL, Sigma, and other reputable mills) from <strong>authorized dealers who provide a proper invoice and test certificate</strong>. Suspiciously cheap steel from an unknown seller is the classic sign of a fake.</p>
+
+      <h2>Quick Checklist</h2>
+      <ul>
+        <li>✅ ISI mark, brand, and grade embossed on the bar</li>
+        <li>✅ Uniform, sharp rib pattern</li>
+        <li>✅ Weight per metre within ±3% of standard</li>
+        <li>✅ Bends and re-bends without cracking</li>
+        <li>✅ Only light surface rust, no deep pitting</li>
+        <li>✅ Proper invoice + test certificate from an authorized dealer</li>
+      </ul>
+
+      <h2>Our Recommendation</h2>
+      <p>Never compromise on steel to save a few thousand rupees — it's the one material you can't inspect after the pour. <a href="/products">Browse genuine, grade-certified TMT bars</a> delivered across Lucknow with full documentation.</p>
+    `,
+  },
+];
+
 export const blogCategories = {
   cement: "Cement",
   steel: "Steel",
