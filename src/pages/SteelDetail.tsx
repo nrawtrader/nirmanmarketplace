@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Plus, Minus, ShoppingCart, Package } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -6,7 +5,6 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { products } from "@/data/products";
 import { useCart } from "@/contexts/CartContext";
-import { useToast } from "@/hooks/use-toast";
 
 const STEEL_SIZES = ["8mm", "10mm", "12mm", "16mm", "20mm", "25mm", "32mm"];
 
@@ -54,23 +52,9 @@ const SIGMA_PRICE_PER_KG: Record<string, number> = {
 const SteelDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
-  const { toast } = useToast();
+  const { items, setItemQuantity, setIsCartOpen } = useCart();
 
   const product = products.find((p) => p.id === id && p.category === "steel");
-
-  // Sigma Griplock is sold by weight (quintals), others by bars
-  const isWeightBased = product?.id === "stl-sigma";
-
-  // Bar quantities for per-bar products
-  const [quantities, setQuantities] = useState<Record<string, number>>(
-    () => Object.fromEntries(STEEL_SIZES.map((s) => [s, 0]))
-  );
-
-  // Quintals per size for weight-based products (supports decimals)
-  const [quintals, setQuintals] = useState<Record<string, number>>(
-    () => Object.fromEntries(STEEL_SIZES.map((s) => [s, 0]))
-  );
 
   if (!product) {
     return (
@@ -85,100 +69,63 @@ const SteelDetail = () => {
     );
   }
 
-  // Price per kg for Sigma (weight-based)
-  const pricePerKg = (size: string) => SIGMA_PRICE_PER_KG[size] ?? 63;
+  // Sigma Griplock is sold by weight (quintals), others by bars
+  const isWeightBased = product.id === "stl-sigma";
 
-  // Price per quintal (100 kg) for Sigma
-  const pricePerQuintal = (size: string) => pricePerKg(size) * 100;
+  // ── Prices ──
+  const pricePerKg = (size: string) => SIGMA_PRICE_PER_KG[size] ?? 63;   // Sigma, per kg
+  const pricePerQuintal = (size: string) => pricePerKg(size) * 100;      // Sigma, per 100 kg
+  const pricePerBar = (size: string) => RHL_PRICE_PER_BAR[size] ?? 0;    // RHL, per 12m bar
 
-  const updateQty = (size: string, delta: number) => {
-    setQuantities((prev) => ({
-      ...prev,
-      [size]: Math.max(0, (prev[size] || 0) + delta),
-    }));
-  };
+  // Each size is its own cart line, keyed by a synthetic per-size id. The grid
+  // below is driven straight from the cart, so a selection shows up instantly on
+  // both the page and in the drawer, and edits made in either place stay in sync.
+  const sizeId = (size: string) => `${product.id}-${size}`;
+  const cartQty = (size: string) =>
+    items.find((i) => i.product.id === sizeId(size))?.quantity ?? 0;
 
-  const setQty = (size: string, value: number) => {
-    setQuantities((prev) => ({ ...prev, [size]: Math.max(0, value) }));
-  };
+  const barProduct = (size: string) => ({
+    ...product,
+    id: sizeId(size),
+    name: `${product.name} — ${size}`,
+    price: pricePerBar(size),
+    unit: "bar (12m)",
+    specs: { ...product.specs, Diameter: size, Length: "12 m" },
+  });
 
-  const updateQuintals = (size: string, delta: number) => {
-    setQuintals((prev) => ({
-      ...prev,
-      [size]: Math.max(0, +((prev[size] || 0) + delta).toFixed(2)),
-    }));
-  };
+  const sigmaProduct = (size: string) => ({
+    ...product,
+    id: sizeId(size),
+    name: `${product.name} — ${size}`,
+    price: pricePerKg(size), // price per kg, size-specific
+    unit: "kg",
+    specs: { ...product.specs, Diameter: size, "Sold By": "Weight (quintals)" },
+  });
 
-  const setQuintalsValue = (size: string, value: number) => {
-    setQuintals((prev) => ({
-      ...prev,
-      [size]: Math.max(0, isNaN(value) ? 0 : +value.toFixed(2)),
-    }));
-  };
+  // ── Bars mode: displayed value === bars === cart quantity ──
+  const barsFor = (size: string) => cartQty(size);
+  const updateQty = (size: string, delta: number) =>
+    setItemQuantity(barProduct(size), Math.max(0, barsFor(size) + delta));
+  const setQty = (size: string, value: number) =>
+    setItemQuantity(barProduct(size), Math.max(0, isNaN(value) ? 0 : value));
 
-  // Price per bar — direct from table (no calculation needed)
-  const pricePerBar = (size: string) => RHL_PRICE_PER_BAR[size] ?? 0;
+  // ── Weight mode: the cart stores kg (1 quintal = 100 kg); we show quintals ──
+  const quintalsFor = (size: string) => +(cartQty(size) / 100).toFixed(2);
+  const updateQuintals = (size: string, delta: number) =>
+    setItemQuantity(sigmaProduct(size), Math.round(Math.max(0, quintalsFor(size) + delta) * 100));
+  const setQuintalsValue = (size: string, value: number) =>
+    setItemQuantity(sigmaProduct(size), Math.round(Math.max(0, isNaN(value) ? 0 : value) * 100));
 
-  // Totals — bars mode
-  const totalBars = Object.values(quantities).reduce((a, b) => a + b, 0);
+  // ── Totals (all derived from the cart) ──
+  const totalBars = STEEL_SIZES.reduce((sum, size) => sum + barsFor(size), 0);
   const totalPriceBars = STEEL_SIZES.reduce(
-    (sum, size) => sum + pricePerBar(size) * (quantities[size] || 0),
+    (sum, size) => sum + pricePerBar(size) * barsFor(size),
     0
   );
-
-  // Totals — quintals mode
-  const totalQuintals = +Object.values(quintals).reduce((a, b) => a + b, 0).toFixed(2);
+  const totalQuintals = +STEEL_SIZES.reduce((sum, size) => sum + quintalsFor(size), 0).toFixed(2);
   const totalPriceQuintals = Math.round(
-    STEEL_SIZES.reduce((sum, size) => sum + pricePerQuintal(size) * (quintals[size] || 0), 0)
+    STEEL_SIZES.reduce((sum, size) => sum + pricePerKg(size) * cartQty(size), 0)
   );
-
-  const handleAddBars = () => {
-    if (totalBars === 0) {
-      toast({ title: "Select quantity", description: "Increase quantity for at least one size." });
-      return;
-    }
-    STEEL_SIZES.forEach((size) => {
-      const qty = quantities[size];
-      if (qty > 0) {
-        const sizedProduct = {
-          ...product,
-          id: `${product.id}-${size}`,
-          name: `${product.name} — ${size}`,
-          price: pricePerBar(size),
-          unit: "bar (12m)",
-          specs: { ...product.specs, Diameter: size, Length: "12 m" },
-        };
-        addToCart(sizedProduct, qty);
-      }
-    });
-    toast({ title: "Added to cart!", description: `${totalBars} bars across selected sizes` });
-    setQuantities(Object.fromEntries(STEEL_SIZES.map((s) => [s, 0])));
-  };
-
-  const handleAddQuintals = () => {
-    if (totalQuintals === 0) {
-      toast({ title: "Enter quantity", description: "Add quantity in quintals for at least one size." });
-      return;
-    }
-    STEEL_SIZES.forEach((size) => {
-      const q = quintals[size];
-      if (q > 0) {
-        // Cart stores integer quantity. Encode as kg (1 quintal = 100 kg) for precision.
-        const kg = Math.round(q * 100);
-        const sizedProduct = {
-          ...product,
-          id: `${product.id}-${size}`,
-          name: `${product.name} — ${size}`,
-          price: pricePerKg(size), // price per kg, size-specific
-          unit: "kg",
-          specs: { ...product.specs, Diameter: size, "Sold By": "Weight (quintals)" },
-        };
-        addToCart(sizedProduct, kg);
-      }
-    });
-    toast({ title: "Added to cart!", description: `${totalQuintals} quintals across selected sizes` });
-    setQuintals(Object.fromEntries(STEEL_SIZES.map((s) => [s, 0])));
-  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -253,9 +200,8 @@ const SteelDetail = () => {
             {isWeightBased ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {STEEL_SIZES.map((size) => {
-                  const q = quintals[size];
+                  const q = quintalsFor(size);
                   const active = q > 0;
-                  const lineTotal = Math.round(pricePerQuintal * q);
                   return (
                     <div
                       key={size}
@@ -316,7 +262,7 @@ const SteelDetail = () => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {STEEL_SIZES.map((size) => {
-                  const qty = quantities[size];
+                  const qty = barsFor(size);
                   const active = qty > 0;
                   return (
                     <div
@@ -394,12 +340,11 @@ const SteelDetail = () => {
             </div>
             <Button
               size="lg"
-              onClick={isWeightBased ? handleAddQuintals : handleAddBars}
-              disabled={isWeightBased ? totalQuintals === 0 : totalBars === 0}
+              onClick={() => setIsCartOpen(true)}
               className="bg-accent text-accent-foreground hover:bg-accent/90 gap-2"
             >
               <ShoppingCart className="w-4 h-4" />
-              Add to Cart
+              View Cart
             </Button>
           </div>
         </div>
