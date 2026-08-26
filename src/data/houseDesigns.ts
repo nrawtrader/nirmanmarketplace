@@ -21,6 +21,9 @@ import elev6 from "@/assets/designs/elev-duplex-g1.jpg";
 
 export type Character = "Natural" | "Rustic" | "Industrial" | "Classic" | "Earthy" | "Bright" | "Bold";
 export type Shape = "Rectangle" | "L-Shape" | "Square" | "Custom";
+export type Facing =
+  | "North" | "North-East" | "East" | "South-East"
+  | "South" | "South-West" | "West" | "North-West";
 
 export interface HouseDesign {
   id: string;
@@ -38,6 +41,8 @@ export interface HouseDesign {
   features: string[];
   dimensions: string;
   description: string;
+  /** Plot entrance orientation. East / North / North-East read as Vaastu-friendly. */
+  facing?: Facing;
 }
 
 export const HOUSE_DESIGNS: HouseDesign[] = [
@@ -57,6 +62,7 @@ export const HOUSE_DESIGNS: HouseDesign[] = [
     features: ["Porch", "Modular Kitchen"],
     dimensions: "50' x 37'",
     description: "A bright single-story 3 BHK with an open kitchen-living layout and a welcoming front porch. Ideal for nuclear families building on a 40x60 plot.",
+    facing: "East",
   },
   {
     id: "hd-2",
@@ -74,6 +80,7 @@ export const HOUSE_DESIGNS: HouseDesign[] = [
     features: ["Pooja Room", "Car Porch"],
     dimensions: "33' x 33'",
     description: "An earthy L-shape 2 BHK featuring a dedicated Pooja room and a covered car porch. Perfect for compact urban plots.",
+    facing: "North-East",
   },
   {
     id: "hd-3",
@@ -91,6 +98,7 @@ export const HOUSE_DESIGNS: HouseDesign[] = [
     features: ["Pool", "Double Garage", "Garden"],
     dimensions: "70' x 80'",
     description: "A classic G+1 luxury villa with 4 spacious bedrooms, double garage, swimming pool and landscaped garden.",
+    facing: "North",
   },
   {
     id: "hd-4",
@@ -108,6 +116,7 @@ export const HOUSE_DESIGNS: HouseDesign[] = [
     features: ["Staircase", "Balcony"],
     dimensions: "30' x 40'",
     description: "Industrial-style compact home built for narrow 30x40 plots — efficient circulation, balcony and staircase to future first floor.",
+    facing: "West",
   },
   {
     id: "hd-5",
@@ -125,6 +134,7 @@ export const HOUSE_DESIGNS: HouseDesign[] = [
     features: ["Courtyard", "Garden", "Open Kitchen"],
     dimensions: "60' x 50'",
     description: "Inspired by traditional Indian homes — a central courtyard brings light and ventilation into every room.",
+    facing: "East",
   },
   {
     id: "hd-6",
@@ -142,5 +152,6 @@ export const HOUSE_DESIGNS: HouseDesign[] = [
     features: ["Family Lounge", "Balcony", "Parking"],
     dimensions: "40' x 70'",
     description: "A bold modern G+1 duplex with double-height living, family lounge upstairs, and parking for two cars.",
+    facing: "North-East",
   },
 ];
